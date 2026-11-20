@@ -80,8 +80,8 @@ spec:
       containers:
         - name: star-trek-quiz
 
-          image: "dsohar/star-trek-quiz:latest"
-          imagePullPolicy: Always
+          image: "dsohar/star-trek-quiz:2.2.52"
+          imagePullPolicy: IfNotPresent
 
           ports:
             - name: http
@@ -141,11 +141,9 @@ spec:
             - weight: 100
               podAffinityTerm:
                 labelSelector:
-                  matchExpressions:
-                    - key: app.kubernetes.io/name
-                      operator: In
-                      values:
-                        - star-trek-quiz
+                  matchLabels:
+                    app.kubernetes.io/name: star-trek-quiz
+                    app.kubernetes.io/instance: star-trek-quiz
                 topologyKey: kubernetes.io/hostname
 ---
 # Source: star-trek-quiz/templates/ingress.yaml
