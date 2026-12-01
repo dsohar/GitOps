@@ -11,7 +11,7 @@ spec:
   source:
     repoURL: https://github.com/dsohar/GitOps.git
     targetRevision: main
-    path: systems/starfleet/dev
+    path: systems/engineering/dev
     directory:
       include: star-trek-quiz.yaml
 
