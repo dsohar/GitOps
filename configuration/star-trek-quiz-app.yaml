@@ -11,7 +11,9 @@ spec:
   source:
     repoURL: https://github.com/dsohar/GitOps.git
     targetRevision: main
-    path: .
+    path: systems/starfleet/dev
+    directory:
+      include: star-trek-quiz.yaml
 
   destination:
     server: https://kubernetes.default.svc
