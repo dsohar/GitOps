@@ -12,3 +12,13 @@ spec:
   destinations:
     - namespace: default
       server: https://kubernetes.default.svc
+    - namespace: engineering
+      server: https://kubernetes.default.svc
+    - namespace: science
+      server: https://kubernetes.default.svc
+    - namespace: medical
+      server: https://kubernetes.default.svc
+    - namespace: operations
+      server: https://kubernetes.default.svc
+    - namespace: security
+      server: https://kubernetes.default.svc
