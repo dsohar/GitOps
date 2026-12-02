@@ -80,7 +80,7 @@ spec:
       containers:
         - name: star-trek-quiz
 
-          image: "dsohar/star-trek-quiz:2.2.64"
+          image: "dsohar/star-trek-quiz:2.2.65"
           imagePullPolicy: IfNotPresent
 
           ports:
