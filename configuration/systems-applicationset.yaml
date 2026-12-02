@@ -22,6 +22,9 @@ spec:
 
     spec:
       project: star-trek-quiz-project
+      syncPolicy:
+        automated:
+          selfHeal: true
 
       source:
         repoURL: https://github.com/dsohar/GitOps.git
