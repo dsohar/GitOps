@@ -25,6 +25,8 @@ spec:
       syncPolicy:
         automated:
           selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
 
       source:
         repoURL: https://github.com/dsohar/GitOps.git
@@ -35,7 +37,7 @@ spec:
 
       destination:
         server: https://kubernetes.default.svc
-        namespace: default
+        namespace: '{{ index .path.segments 1 }}'
 
   syncPolicy:
     preserveResourcesOnDeletion: true
