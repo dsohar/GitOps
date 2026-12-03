@@ -80,7 +80,7 @@ spec:
       containers:
         - name: star-trek-quiz
 
-          image: "dsohar/star-trek-quiz:2.2.77"
+          image: "dsohar/star-trek-quiz:2.2.78"
           imagePullPolicy: IfNotPresent
 
           ports:
@@ -161,8 +161,7 @@ spec:
   ingressClassName: nginx
 
   rules:
-    - host: "star-trek-quiz.192.168.49.2.nip.io"
-      http:
+    - http:
         paths:
           - path: /
             pathType: Prefix
@@ -171,3 +170,4 @@ spec:
                 name: star-trek-quiz-star-trek-quiz
                 port:
                   number: 5001
+      host: "star-trek-quiz.192.168.49.2.nip.io"
