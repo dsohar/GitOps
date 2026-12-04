@@ -1,0 +1,43 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: cert-manager
+  namespace: argocd
+
+spec:
+  goTemplate: true
+  goTemplateOptions:
+    - missingkey=error
+
+  generators:
+    - list:
+        elements:
+          - name: cert-manager
+
+  template:
+    metadata:
+      name: '{{ .name }}'
+
+    spec:
+      project: default
+
+      source:
+        repoURL: https://charts.jetstack.io
+        chart: cert-manager
+        targetRevision: v1.21.3
+        helm:
+          valuesObject:
+            crds:
+              enabled: true
+
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: cert-manager
+
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=true
