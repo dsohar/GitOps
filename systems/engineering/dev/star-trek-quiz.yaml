@@ -26,8 +26,27 @@ metadata:
 
 data:
   questionsFile: "/app/star-trek-quiz.json"
-  leaderboardFile: "/app/leaderboard.json"
+  leaderboardFile: "/data/leaderboard.json"
   port: "5001"
+---
+# Source: star-trek-quiz/templates/leaderboard-pvc.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+
+metadata:
+  name: star-trek-quiz-star-trek-quiz-leaderboard
+  labels:
+    app.kubernetes.io/name: star-trek-quiz
+    app.kubernetes.io/instance: star-trek-quiz
+    app.kubernetes.io/managed-by: Helm
+
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: "local-path"
+  resources:
+    requests:
+      storage: 1Gi
 ---
 # Source: star-trek-quiz/templates/service.yaml
 apiVersion: v1
@@ -63,7 +82,6 @@ metadata:
     app.kubernetes.io/managed-by: Helm
 
 spec:
-  replicas: 3
 
   selector:
     matchLabels:
@@ -77,10 +95,25 @@ spec:
         app.kubernetes.io/instance: star-trek-quiz
 
     spec:
+      initContainers:
+        - name: initialize-leaderboard
+          image: "dsohar/star-trek-quiz:2.2.89"
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - |
+              if [ ! -f /data/leaderboard.json ]; then
+                (set -C; printf '[]\n' > /data/leaderboard.json) 2>/dev/null \
+                  || test -f /data/leaderboard.json
+              fi
+          volumeMounts:
+            - name: leaderboard
+              mountPath: /data
       containers:
         - name: star-trek-quiz
 
-          image: "dsohar/star-trek-quiz:2.2.88"
+          image: "dsohar/star-trek-quiz:2.2.89"
           imagePullPolicy: IfNotPresent
 
           ports:
@@ -112,6 +145,10 @@ spec:
                 secretKeyRef:
                   name: star-trek-quiz-star-trek-quiz-secret
                   key: secretKey
+
+          volumeMounts:
+            - name: leaderboard
+              mountPath: /data
 
           resources:
             requests:
@@ -145,6 +182,39 @@ spec:
                     app.kubernetes.io/name: star-trek-quiz
                     app.kubernetes.io/instance: star-trek-quiz
                 topologyKey: kubernetes.io/hostname
+
+      volumes:
+        - name: leaderboard
+          persistentVolumeClaim:
+            claimName: star-trek-quiz-star-trek-quiz-leaderboard
+---
+# Source: star-trek-quiz/templates/hpa.yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+
+metadata:
+  name: star-trek-quiz-star-trek-quiz
+  labels:
+    app.kubernetes.io/name: star-trek-quiz
+    app.kubernetes.io/instance: star-trek-quiz
+    app.kubernetes.io/managed-by: Helm
+
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: star-trek-quiz-star-trek-quiz
+
+  minReplicas: 1
+  maxReplicas: 3
+
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
 ---
 # Source: star-trek-quiz/templates/ingress.yaml
 apiVersion: networking.k8s.io/v1
@@ -171,3 +241,26 @@ spec:
                 port:
                   number: 5001
       host: "quiz.danielsohar.com"
+---
+# Source: star-trek-quiz/templates/podmonitor.yaml
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+
+metadata:
+  name: star-trek-quiz-star-trek-quiz
+  labels:
+    app.kubernetes.io/name: star-trek-quiz
+    app.kubernetes.io/instance: star-trek-quiz
+    app.kubernetes.io/managed-by: Helm
+    release: "monitoring"
+
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: star-trek-quiz
+      app.kubernetes.io/instance: star-trek-quiz
+
+  podMetricsEndpoints:
+    - port: http
+      path: /metrics
+      interval: 30s
