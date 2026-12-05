@@ -1,14 +1,17 @@
 # 🖖 Starfleet GitOps
 
-This repository holds the Kubernetes manifests used to deploy the [Star Trek Quiz](https://github.com/dsohar/star-trek-quiz) course project with Argo CD.
+This repository holds the Kubernetes configuration used to deploy the [Star Trek Quiz](https://github.com/dsohar/star-trek-quiz) course project with Argo CD.
 
-Jenkins builds and scans the application, renders its Helm chart, and pushes the resulting manifest here. Argo CD watches the repository and deploys changes to the local Kubernetes cluster.
+Jenkins builds and scans the application, renders its Helm chart, and pushes the resulting manifest here. Argo CD running on the AWS K3s cluster watches this repository and deploys the application. Jenkins can run separately from the target cluster.
 
 ## Repository structure
 
 ```text
 GitOps/
 ├── configuration/
+│   ├── cert-manager-applicationset.yaml
+│   ├── letsencrypt-issuer.yaml
+│   ├── monitoring-applicationset.yaml
 │   ├── project.yaml
 │   └── systems-applicationset.yaml
 └── systems/
@@ -17,6 +20,9 @@ GitOps/
             └── star-trek-quiz.yaml
 ```
 
+- `configuration/cert-manager-applicationset.yaml` defines the ApplicationSet that installs cert-manager.
+- `configuration/letsencrypt-issuer.yaml` defines the certificate issuer used for Grafana HTTPS.
+- `configuration/monitoring-applicationset.yaml` defines the ApplicationSet that installs Prometheus and Grafana from a Helm chart.
 - `configuration/project.yaml` defines the Argo CD project and its permitted destinations.
 - `configuration/systems-applicationset.yaml` defines the ApplicationSet that discovers dev manifests and generates Argo CD Applications.
 - `systems/<department>/<environment>/<application>.yaml` contains a rendered Kubernetes manifest for an application.
@@ -27,7 +33,7 @@ GitOps/
 2. Jenkins renders the application's Helm chart using that image tag.
 3. Jenkins commits the rendered manifest to `systems/<department>/<environment>/star-trek-quiz.yaml`.
 4. The Argo CD ApplicationSet discovers manifests under `systems/*/dev/*.yaml` and creates an Application for each file.
-5. Argo CD automatically syncs the manifest to the local cluster. The department name determines the destination namespace; for example, `engineering/dev` deploys to the `engineering` namespace.
+5. Argo CD automatically syncs the manifest to the AWS K3s cluster. The department name determines the destination namespace; for example, `engineering/dev` deploys to the `engineering` namespace.
 
 The Jenkins job offers department and environment parameters, defaulting to `engineering` and `dev`. Its environment choices are `dev`, `qa`, and `prd`.
 
@@ -56,6 +62,8 @@ The project and ApplicationSet can be applied to a cluster where Argo CD is alre
 kubectl apply -f configuration/project.yaml
 kubectl apply -f configuration/systems-applicationset.yaml
 ```
+
+On AWS, the Terraform bootstrap script applies the Argo CD project, ApplicationSets and certificate issuer during instance startup. Changes to those configuration files in Git are not automatically reapplied to an already-running cluster; they take effect on a fresh bootstrap or when applied separately. The Applications created by the ApplicationSets continue to sync their configured sources automatically.
 
 The project permits the department namespaces listed in `project.yaml`. Add a destination there before expecting an Application to deploy to a new namespace.
 
