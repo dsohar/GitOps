@@ -205,7 +205,7 @@ spec:
     kind: Deployment
     name: star-trek-quiz-star-trek-quiz
 
-  minReplicas: 1
+  minReplicas: 2
   maxReplicas: 3
 
   metrics:
