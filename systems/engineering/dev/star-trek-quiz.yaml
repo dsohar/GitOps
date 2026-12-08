@@ -52,7 +52,7 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: star-trek-quiz-star-trek-quiz
+  name: star-trek-quiz-star-trek-quiz-svc
   labels:
     app.kubernetes.io/name: star-trek-quiz
     app.kubernetes.io/instance: star-trek-quiz
@@ -75,7 +75,7 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: star-trek-quiz-star-trek-quiz
+  name: star-trek-quiz-star-trek-quiz-deployment
   labels:
     app.kubernetes.io/name: star-trek-quiz
     app.kubernetes.io/instance: star-trek-quiz
@@ -97,7 +97,7 @@ spec:
     spec:
       initContainers:
         - name: initialize-leaderboard
-          image: "dsohar/star-trek-quiz:2.2.94"
+          image: "dsohar/star-trek-quiz:2.2.95"
           imagePullPolicy: IfNotPresent
           command:
             - sh
@@ -111,9 +111,9 @@ spec:
             - name: leaderboard
               mountPath: /data
       containers:
-        - name: star-trek-quiz
+        - name: star-trek-quiz-container
 
-          image: "dsohar/star-trek-quiz:2.2.94"
+          image: "dsohar/star-trek-quiz:2.2.95"
           imagePullPolicy: IfNotPresent
 
           ports:
@@ -193,7 +193,7 @@ apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 
 metadata:
-  name: star-trek-quiz-star-trek-quiz
+  name: star-trek-quiz-star-trek-quiz-hpa
   labels:
     app.kubernetes.io/name: star-trek-quiz
     app.kubernetes.io/instance: star-trek-quiz
@@ -203,7 +203,7 @@ spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: star-trek-quiz-star-trek-quiz
+    name: star-trek-quiz-star-trek-quiz-deployment
 
   minReplicas: 1
   maxReplicas: 3
@@ -221,7 +221,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 
 metadata:
-  name: star-trek-quiz-star-trek-quiz
+  name: star-trek-quiz-star-trek-quiz-ingress
   labels:
     app.kubernetes.io/name: star-trek-quiz
     app.kubernetes.io/instance: star-trek-quiz
@@ -237,7 +237,7 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: star-trek-quiz-star-trek-quiz
+                name: star-trek-quiz-star-trek-quiz-svc
                 port:
                   number: 5001
       host: "quiz.danielsohar.com"
@@ -247,7 +247,7 @@ apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 
 metadata:
-  name: star-trek-quiz-star-trek-quiz
+  name: star-trek-quiz-star-trek-quiz-podmonitor
   labels:
     app.kubernetes.io/name: star-trek-quiz
     app.kubernetes.io/instance: star-trek-quiz
