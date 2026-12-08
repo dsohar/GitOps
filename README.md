@@ -1,6 +1,6 @@
 # 🖖 Starfleet GitOps
 
-This repository holds the Kubernetes configuration used to deploy the [Star Trek Quiz](https://github.com/dsohar/star-trek-quiz) course project with Argo CD.
+This repository holds the Kubernetes configuration used to deploy the [Star Trek Quiz](https://github.com/dsohar/star-trek-quiz) course project and Podinfo with Argo CD.
 
 Jenkins builds and scans the application, renders its Helm chart, and pushes the resulting manifest here. Argo CD running on the AWS K3s cluster watches this repository and deploys the application. Jenkins can run separately from the target cluster.
 
@@ -17,6 +17,7 @@ GitOps/
 └── systems/
     └── engineering/
         └── dev/
+            ├── podinfo.yaml
             └── star-trek-quiz.yaml
 ```
 
@@ -26,6 +27,7 @@ GitOps/
 - `configuration/project.yaml` defines the Argo CD project and its permitted destinations.
 - `configuration/systems-applicationset.yaml` defines the ApplicationSet that discovers dev manifests and generates Argo CD Applications.
 - `systems/<department>/<environment>/<application>.yaml` contains a rendered Kubernetes manifest for an application.
+- `systems/engineering/dev/podinfo.yaml` contains the Podinfo manifest, discovered by the same ApplicationSet as the quiz.
 
 ## Deployment workflow
 
