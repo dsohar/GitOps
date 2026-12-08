@@ -46,7 +46,7 @@ spec:
   storageClassName: "local-path"
   resources:
     requests:
-      storage: 10Mi
+      storage: 1Gi
 ---
 # Source: star-trek-quiz/templates/service.yaml
 apiVersion: v1
@@ -97,7 +97,7 @@ spec:
     spec:
       initContainers:
         - name: initialize-leaderboard
-          image: "dsohar/star-trek-quiz:2.2.97"
+          image: "dsohar/star-trek-quiz:2.2.98"
           imagePullPolicy: IfNotPresent
           command:
             - sh
@@ -113,7 +113,7 @@ spec:
       containers:
         - name: star-trek-quiz-container
 
-          image: "dsohar/star-trek-quiz:2.2.97"
+          image: "dsohar/star-trek-quiz:2.2.98"
           imagePullPolicy: IfNotPresent
 
           ports:
