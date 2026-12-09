@@ -97,7 +97,7 @@ spec:
     spec:
       initContainers:
         - name: initialize-leaderboard
-          image: "dsohar/star-trek-quiz:2.2.99"
+          image: "dsohar/star-trek-quiz:2.2.100"
           imagePullPolicy: IfNotPresent
           command:
             - sh
@@ -113,7 +113,7 @@ spec:
       containers:
         - name: star-trek-quiz-container
 
-          image: "dsohar/star-trek-quiz:2.2.99"
+          image: "dsohar/star-trek-quiz:2.2.100"
           imagePullPolicy: IfNotPresent
 
           ports:
