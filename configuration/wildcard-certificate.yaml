@@ -1,0 +1,12 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: starfleet-wildcard
+  namespace: kube-system
+spec:
+  secretName: starfleet-wildcard-tls
+  dnsNames:
+    - "*.danielsohar.com"
+  issuerRef:
+    name: letsencrypt-production
+    kind: ClusterIssuer
